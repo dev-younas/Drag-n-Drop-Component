@@ -1,41 +1,173 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drag & Drop Image Uploader</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wellnex Systems</title>
+  <meta name="description" content="Wellnex Systems – Wellness, Reimagined for the Next Generation" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-    <div class="container">
-        <h1>Image Uploader</h1>
+  <noscript>Enable JavaScript to experience animations.</noscript>
+  <header id="top" class="site-header">
+    <a class="brand" href="#top">Wellnex</a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-list">☰</button>
+      <ul id="nav-list">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#soulwhispers">SoulWhispers</a></li>
+        <li><a href="#gymkey">GymKey</a></li>
+        <li><a href="#why">Why Wellnex</a></li>
+        <li><a href="#next">Next</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a class="btn" href="#connect">Get Early Access</a></li>
+      </ul>
+    </nav>
+  </header>
 
-        <div class="upload-container">
-            <div id="drop-area" class="drop-area">
-                <div class="icon">📁</div>
-                <h3>Drag & Drop Images Here</h3>
-                <p>or</p>
-                <label for="file-input" class="browse-btn">Browse Files</label>
-                <input type="file" id="file-input" class="file-input" accept="image/jpeg, image/png, image/gif" multiple>
-                <p class="small">Accepted formats: JPG, PNG, GIF</p>
-            </div>
-
-            <div id="error-message" class="error-message">
-                Invalid file type. Please upload only images (JPG, PNG, GIF).
-            </div>
-
-            <div id="progress-wrapper" class="progress-wrapper">
-                <div class="progress-bar">
-                    <div id="progress" class="progress"></div>
-                </div>
-                <div id="progress-text" class="progress-text">0%</div>
-            </div>
+  <main id="app">
+    <section id="hero" class="section hero" aria-label="Hero">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-content container">
+        <h1>Wellnex Systems</h1>
+        <p class="subtitle">Wellness, Reimagined for the Next Generation</p>
+        <p class="subcopy">A unified digital ecosystem empowering individuals, gyms, and wellness providers through cutting‑edge HealthTech and fitness innovation.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="#connect">Join the Movement</a>
+          <a class="btn ghost" href="#soulwhispers">Explore Our Apps</a>
         </div>
+      </div>
+    </section>
 
-        <div id="gallery" class="gallery"></div>
-        
-        <button id="clear-all" class="clear-all hidden">Clear All Images</button>
+    <section id="about" class="section container reveal" aria-label="About Wellnex">
+      <h2>About Wellnex</h2>
+      <p class="lead">Where Wellness Meets What’s Next</p>
+      <p>At Wellnex Systems, we believe the future of health and fitness lies in intelligent, integrated, and deeply human‑centered technology. Born from the fusion of “Wellness” and “Next,” our platform is designed to elevate how people connect with their bodies, minds, and communities—anytime, anywhere.</p>
+      <p>We’re not just building apps. We’re building a movement.</p>
+    </section>
+
+    <section id="soulwhispers" class="section split container reveal" aria-label="SoulWhispers App">
+      <div class="split-media tilt" data-tilt>
+        <img src="https://images.unsplash.com/photo-1513828583688-c52646d6cb66?q=80&w=1600&auto=format&fit=crop" alt="Mindfulness app mockup" loading="lazy" />
+      </div>
+      <div class="split-content">
+        <h2>SoulWhispers</h2>
+        <p class="lead">Your Pocket‑Sized Wellness Companion</p>
+        <p>SoulWhispers is a mindfulness and emotional wellness app designed to help users reconnect with their inner calm. Through guided meditations, reflective journaling, and AI‑powered mood tracking, SoulWhispers nurtures mental clarity and emotional resilience in a fast‑paced world.</p>
+        <ul class="feature-list">
+          <li>Mood journaling with AI insights</li>
+          <li>Personalized providers</li>
+          <li>Seamless booking & check‑in for consultation sessions</li>
+        </ul>
+        <a class="btn primary" href="#connect">Download SoulWhispers</a>
+      </div>
+    </section>
+
+    <section id="gymkey" class="section split container reveal" aria-label="GymKey App">
+      <div class="split-content order-2">
+        <h2>GymKey</h2>
+        <p class="lead">Smart Access to Fitness, Anytime</p>
+        <p>GymKey is your digital passport to fitness freedom. Whether you're a gym owner or a fitness enthusiast, GymKey connects users with partner gyms, tracks workouts, and simplifies access—all from a single app.</p>
+        <ul class="feature-list">
+          <li>Seamless check‑in at partner gyms</li>
+          <li>Workout tracking and performance analytics</li>
+          <li>Membership management for gym owners</li>
+          <li>Real‑time class schedules and bookings</li>
+        </ul>
+        <a class="btn ghost" href="#connect">Explore GymKey</a>
+      </div>
+      <div class="split-media tilt order-1" data-tilt>
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1600&auto=format&fit=crop" alt="Gym app mockup" loading="lazy" />
+      </div>
+    </section>
+
+    <section id="why" class="section container reveal" aria-label="Why Wellnex">
+      <h2>Why Wellnex?</h2>
+      <div class="grid-4">
+        <div class="card">
+          <h3>Integrated Wellness</h3>
+          <p>Physical, mental, and emotional health in one ecosystem.</p>
+        </div>
+        <div class="card">
+          <h3>AI‑Driven Personalization</h3>
+          <p>Smart recommendations tailored to your goals.</p>
+        </div>
+        <div class="card">
+          <h3>Scalable for Providers</h3>
+          <p>From boutique studios to national gym chains.</p>
+        </div>
+        <div class="card">
+          <h3>Built for the Future</h3>
+          <p>Cloud‑native, mobile‑first, and privacy‑conscious.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="next" class="section container reveal" aria-label="What’s Coming Next">
+      <h2>What’s Coming Next</h2>
+      <p>We’re building a unified Wellnex Platform that brings together fitness, nutrition, mental health, and diagnostics into a single intelligent dashboard. Whether you're a user, trainer, or clinic—Wellnex will be your digital wellness command center.</p>
+      <div class="grid-3">
+        <div class="card"><h3>Wearable integration</h3></div>
+        <div class="card"><h3>Nutrition & meal planning</h3></div>
+        <div class="card"><h3>Corporate wellness dashboards</h3></div>
+      </div>
+      <a class="btn primary" href="#connect">Get Early Access</a>
+    </section>
+
+    <section id="testimonials" class="section container reveal" aria-label="Testimonials">
+      <h2>Testimonials</h2>
+      <div class="slider" role="region" aria-roledescription="carousel" aria-label="User testimonials">
+        <button class="slider-prev" aria-label="Previous">‹</button>
+        <div class="slides">
+          <blockquote class="slide">
+            <p>“SoulWhispers helped me find calm in chaos. It’s like therapy in my pocket.”</p>
+            <cite>— Ayesha R., Karachi</cite>
+          </blockquote>
+          <blockquote class="slide">
+            <p>“GymKey has transformed how I manage my gym. My members love the convenience.”</p>
+            <cite>— Imran M., Gym Owner, Lahore</cite>
+          </blockquote>
+          <blockquote class="slide">
+            <p>“The vision for Wellnex feels next‑gen. Clean, fast, and human.”</p>
+            <cite>— Fatima S., Islamabad</cite>
+          </blockquote>
+        </div>
+        <button class="slider-next" aria-label="Next">›</button>
+      </div>
+    </section>
+
+    <section id="connect" class="section container reveal" aria-label="Stay Connected">
+      <h2>Stay Connected</h2>
+      <p>Be the first to experience the full Wellnex platform.</p>
+      <form class="signup" action="#" method="post" onsubmit="return false" aria-label="Join our waitlist">
+        <input type="email" name="email" placeholder="Enter your email" required aria-label="Email" />
+        <button class="btn primary" type="submit">Join Our Waitlist</button>
+        <a class="btn ghost" href="#footer">Contact Us</a>
+      </form>
+    </section>
+  </main>
+
+  <footer id="footer" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>Wellnex Systems</h3>
+          <p>Empowering Wellness Through Technology</p>
+        </div>
+        <ul class="contact">
+          <li>📧 <a href="mailto:info@wellnexsystems.com">info@wellnexsystems.com</a></li>
+          <li>🌐 <a href="https://www.wellnexsystems.com" target="_blank" rel="noopener">www.wellnexsystems.com</a></li>
+        </ul>
+        <p class="copy">© 2025 Wellnex Systems. All rights reserved.</p>
+      </div>
     </div>
-    <script src="script.js"></script>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
