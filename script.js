@@ -1,302 +1,101 @@
-// script.js with added preview functionality
-document.addEventListener('DOMContentLoaded', function() {
-    // DOM Elements
-    const dropArea = document.getElementById('drop-area');
-    const fileInput = document.getElementById('file-input');
-    const errorMessage = document.getElementById('error-message');
-    const progressWrapper = document.getElementById('progress-wrapper');
-    const progressBar = document.getElementById('progress');
-    const progressText = document.getElementById('progress-text');
-    const gallery = document.getElementById('gallery');
-    const clearAllBtn = document.getElementById('clear-all');
-    
-    // Create preview container and add to DOM
-    const previewContainer = document.createElement('div');
-    previewContainer.id = 'preview-container';
-    previewContainer.className = 'preview-container hidden';
-    document.querySelector('.upload-container').appendChild(previewContainer);
+// Wellnex Systems SPA interactions
+(function(){
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
 
-    // Acceptable MIME types
-    const acceptedTypes = ['image/jpeg', 'image/png', 'image/gif'];
-    
-    // Array to store uploaded images
-    let uploadedImages = [];
-    
-    // Currently previewing files (before upload completion)
-    let previewingFiles = [];
-    
-    // Load images from localStorage
-    function loadImagesFromStorage() {
-        const savedImages = localStorage.getItem('uploadedImages');
-        if (savedImages) {
-            uploadedImages = JSON.parse(savedImages);
-            renderGallery();
-            updateClearAllButton();
-        }
-    }
-    
-    // Save images to localStorage
-    function saveImagesToStorage() {
-        localStorage.setItem('uploadedImages', JSON.stringify(uploadedImages));
-        updateClearAllButton();
-    }
-    
-    // Update Clear All button visibility
-    function updateClearAllButton() {
-        if (uploadedImages.length > 0) {
-            clearAllBtn.classList.remove('hidden');
-        } else {
-            clearAllBtn.classList.add('hidden');
-        }
-    }
-
-    // Prevent default drag behaviors
-    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-        dropArea.addEventListener(eventName, preventDefaults, false);
-        document.body.addEventListener(eventName, preventDefaults, false);
+  // Mobile menu toggle
+  const hamburger = $('#hamburger');
+  const mobileMenu = $('#mobile-menu');
+  if (hamburger && mobileMenu){
+    hamburger.addEventListener('click', () => {
+      const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+      hamburger.setAttribute('aria-expanded', String(!expanded));
+      if (mobileMenu.hasAttribute('hidden')) mobileMenu.removeAttribute('hidden');
+      else mobileMenu.setAttribute('hidden','');
     });
 
-    // Highlight drop area when dragging over it
-    ['dragenter', 'dragover'].forEach(eventName => {
-        dropArea.addEventListener(eventName, highlight, false);
+    // Hide on nav click
+    $$('#mobile-menu a').forEach(a => a.addEventListener('click', () => {
+      mobileMenu.setAttribute('hidden','');
+      hamburger.setAttribute('aria-expanded','false');
+    }));
+  }
+
+  // Smooth scroll for in-page links (enhanced)
+  $$('.nav-list a, .mobile-menu a, .btn[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const id = link.getAttribute('href');
+      if (id && id.startsWith('#')){
+        const target = document.querySelector(id);
+        if (target){
+          e.preventDefault();
+          const top = target.getBoundingClientRect().top + window.scrollY - 64;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      }
     });
+  });
 
-    ['dragleave', 'drop'].forEach(eventName => {
-        dropArea.addEventListener(eventName, unhighlight, false);
+  // Reveal on scroll
+  const revealEls = $$('[data-reveal]');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('revealed');
+        io.unobserve(entry.target);
+      }
     });
+  }, { threshold: 0.1 });
+  revealEls.forEach(el => io.observe(el));
 
-    // Handle dropped files
-    dropArea.addEventListener('drop', handleDrop, false);
+  // Lightweight tilt/parallax effect
+  function trackTilt(el, strength = 12){
+    let rect;
+    const update = (e) => {
+      rect = rect || el.getBoundingClientRect();
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top + rect.height/2;
+      const dx = (e.clientX - cx) / (rect.width/2);
+      const dy = (e.clientY - cy) / (rect.height/2);
+      const rx = (dy * -1) * strength;
+      const ry = dx * strength;
+      el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    };
+    const reset = () => { el.style.transform = ''; rect = undefined; };
+    el.addEventListener('mousemove', update);
+    el.addEventListener('mouseleave', reset);
+  }
+  $$('.tilt').forEach(el => trackTilt(el, 10));
 
-    // Handle selected files from input
-    fileInput.addEventListener('change', handleFiles, false);
+  // Parallax orbs
+  const parallaxEls = $$('.parallax');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    parallaxEls.forEach(el => {
+      const depth = parseFloat(el.dataset.depth || '0.2');
+      el.style.transform = `translateY(${y * depth * 0.2}px)`;
+    });
+  });
 
-    // Clear all images
-    clearAllBtn.addEventListener('click', clearAllImages);
-
-    function preventDefaults(e) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
-
-    function highlight() {
-        dropArea.classList.add('highlight');
-    }
-
-    function unhighlight() {
-        dropArea.classList.remove('highlight');
-    }
-
-    function handleDrop(e) {
-        const dt = e.dataTransfer;
-        const files = dt.files;
-        handleFiles({ target: { files } });
-    }
-
-    function handleFiles(e) {
-        const files = Array.from(e.target.files);
-        
-        // Check if files are valid
-        const validFiles = files.filter(file => acceptedTypes.includes(file.type));
-        
-        if (validFiles.length < files.length) {
-            showError();
-        }
-        
-        if (validFiles.length > 0) {
-            // Clear previous previews
-            clearPreviews();
-            
-            // Show previews for all valid files
-            previewFiles(validFiles);
-            
-            // Process each file for upload
-            validFiles.forEach(processFile);
-        }
-        
-        // Reset file input
-        fileInput.value = '';
-    }
-
-    function showError() {
-        errorMessage.style.display = 'block';
-        setTimeout(() => {
-            errorMessage.style.display = 'none';
-        }, 3000);
-    }
-
-    function clearPreviews() {
-        previewContainer.innerHTML = '';
-        previewingFiles = [];
-        previewContainer.classList.add('hidden');
-    }
-    
-    function previewFiles(files) {
-        if (files.length > 0) {
-            previewContainer.classList.remove('hidden');
-            
-            // Create preview header
-            const previewHeader = document.createElement('h4');
-            previewHeader.textContent = 'Image Preview';
-            previewHeader.className = 'preview-header';
-            previewContainer.appendChild(previewHeader);
-            
-            // Create preview grid
-            const previewGrid = document.createElement('div');
-            previewGrid.className = 'preview-grid';
-            previewContainer.appendChild(previewGrid);
-            
-            // Create preview for each file
-            files.forEach(file => {
-                const previewId = Date.now() + Math.random().toString(36).substr(2, 9);
-                const previewItem = document.createElement('div');
-                previewItem.className = 'preview-item';
-                previewItem.dataset.previewId = previewId;
-                
-                // Save reference to current previewing file
-                previewingFiles.push({
-                    id: previewId,
-                    file: file
-                });
-                
-                // Create loading indicator
-                const loadingIndicator = document.createElement('div');
-                loadingIndicator.className = 'preview-loading';
-                loadingIndicator.innerHTML = '<div class="spinner"></div>';
-                
-                previewItem.appendChild(loadingIndicator);
-                previewGrid.appendChild(previewItem);
-                
-                // Read file and create image preview
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    // Replace loading indicator with image
-                    loadingIndicator.remove();
-                    
-                    const img = document.createElement('img');
-                    img.src = e.target.result;
-                    img.className = 'preview-img';
-                    
-                    const fileName = document.createElement('div');
-                    fileName.className = 'preview-filename';
-                    fileName.textContent = file.name.length > 15 ? file.name.substring(0, 12) + '...' : file.name;
-                    
-                    previewItem.appendChild(img);
-                    previewItem.appendChild(fileName);
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-    }
-
-    function processFile(file) {
-        // Create a unique ID for the file
-        const fileId = Date.now() + Math.random().toString(36).substr(2, 9);
-        
-        // Start simulated upload
-        startUpload(file, fileId);
-    }
-
-    function startUpload(file, fileId) {
-        // Show progress bar
-        progressWrapper.style.display = 'block';
-        progressBar.style.width = '0%';
-        progressText.textContent = '0%';
-        
-        // Simulate upload progress
-        let progress = 0;
-        const interval = setInterval(() => {
-            progress += Math.random() * 10;
-            if (progress > 100) progress = 100;
-            
-            progressBar.style.width = `${progress}%`;
-            progressText.textContent = `${Math.round(progress)}%`;
-            
-            if (progress === 100) {
-                clearInterval(interval);
-                setTimeout(() => {
-                    progressWrapper.style.display = 'none';
-                    createImagePreview(file, fileId);
-                }, 500);
-            }
-        }, 200);
-    }
-
-    function createImagePreview(file, fileId) {
-        const reader = new FileReader();
-        
-        reader.onload = function(e) {
-            const imageData = {
-                id: fileId,
-                name: file.name,
-                type: file.type,
-                size: file.size,
-                dataUrl: e.target.result,
-                uploadDate: new Date().toISOString()
-            };
-            
-            // Add to uploaded images array
-            uploadedImages.push(imageData);
-            
-            // Save to localStorage
-            saveImagesToStorage();
-            
-            // Re-render gallery
-            renderGallery();
-            
-            // Clear previews after successful upload
-            if (previewingFiles.length === uploadedImages.length) {
-                setTimeout(() => {
-                    clearPreviews();
-                }, 1000);
-            }
-        };
-        
-        reader.readAsDataURL(file);
-    }
-
-    function renderGallery() {
-        gallery.innerHTML = '';
-        
-        uploadedImages.forEach(image => {
-            const imageContainer = document.createElement('div');
-            imageContainer.className = 'image-container';
-            imageContainer.dataset.id = image.id;
-            
-            const img = document.createElement('img');
-            img.src = image.dataUrl;
-            img.alt = image.name;
-            
-            const actions = document.createElement('div');
-            actions.className = 'image-actions';
-            
-            const deleteBtn = document.createElement('button');
-            deleteBtn.className = 'delete-btn';
-            deleteBtn.innerHTML = '✕';
-            deleteBtn.addEventListener('click', () => deleteImage(image.id));
-            
-            actions.appendChild(deleteBtn);
-            imageContainer.appendChild(img);
-            imageContainer.appendChild(actions);
-            gallery.appendChild(imageContainer);
-        });
-    }
-
-    function deleteImage(id) {
-        uploadedImages = uploadedImages.filter(image => image.id !== id);
-        saveImagesToStorage();
-        renderGallery();
-    }
-
-    function clearAllImages() {
-        if (confirm('Are you sure you want to remove all images?')) {
-            uploadedImages = [];
-            localStorage.removeItem('uploadedImages');
-            renderGallery();
-            updateClearAllButton();
-        }
-    }
-
-    // Initialize
-    loadImagesFromStorage();
-});
+  // Contact form dummy handler
+  const form = $('#contact-form');
+  if (form){
+    const status = $('#form-status');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const name = formData.get('name');
+      const email = formData.get('email');
+      if (!email){
+        status.textContent = 'Please provide a valid email.';
+        status.hidden = false;
+        status.style.color = '#dc2626';
+        return;
+      }
+      status.textContent = 'Thanks! We’ll be in touch.';
+      status.style.color = '#16a34a';
+      status.hidden = false;
+      form.reset();
+    });
+  }
+})();
